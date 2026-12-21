@@ -2,7 +2,7 @@ import os
 import tkinter as tk
 from tkinter import filedialog, messagebox, scrolledtext, ttk
 
-from shield import mask_personal_info
+from shield import mask_personal_info_with_report
 
 
 opened_file_path = None
@@ -16,6 +16,7 @@ def clear_output():
     output_box.delete("1.0", tk.END)
     output_box.config(state="disabled")
 
+    report_label.config(text="No masking report yet.")
     last_masked_input = None
 
 
@@ -56,7 +57,10 @@ def open_text_file():
         )
 
     except OSError as error:
-        messagebox.showerror("Unable to open file", str(error))
+        messagebox.showerror(
+            "Unable to open file",
+            str(error)
+        )
 
 
 def mask_text():
@@ -71,18 +75,27 @@ def mask_text():
         )
         return
 
-    masked_text = mask_personal_info(original_text)
+    masked_text, report = mask_personal_info_with_report(original_text)
 
     output_box.config(state="normal")
     output_box.delete("1.0", tk.END)
     output_box.insert(tk.END, masked_text)
     output_box.config(state="disabled")
 
+    report_text = (
+        f"Email: {report['EMAIL']}  |  "
+        f"UPI-like: {report['UPI']}  |  "
+        f"PAN-like: {report['PAN']}  |  "
+        f"12-digit pattern: {report['AADHAAR']}  |  "
+        f"Phone: {report['PHONE']}  |  "
+        f"Labeled name: {report['NAME']}"
+    )
+
+    report_label.config(text=report_text)
     last_masked_input = original_text
 
 
 def result_is_current():
-    """Check that there is a result for the current input."""
     current_input = input_box.get("1.0", "end-1c")
 
     if last_masked_input is None:
@@ -139,7 +152,7 @@ def save_masked_file():
         return
 
     confirmed = messagebox.askyesno(
-        "Check before saving",
+        "Review before saving",
         "The app may miss personal information or mask the wrong text.\n\n"
         "Have you reviewed the result and want to save it?"
     )
@@ -181,7 +194,10 @@ def save_masked_file():
         )
 
     except OSError as error:
-        messagebox.showerror("Unable to save file", str(error))
+        messagebox.showerror(
+            "Unable to save file",
+            str(error)
+        )
 
 
 def clear_text():
@@ -194,7 +210,7 @@ def clear_text():
 
 window = tk.Tk()
 window.title("DPDP Shield - Prototype")
-window.geometry("850x570")
+window.geometry("900x620")
 
 title = ttk.Label(
     window,
@@ -205,8 +221,11 @@ title.pack(pady=(15, 5))
 
 notice = ttk.Label(
     window,
-    text="Prototype: use fictional data only. Masking may miss information.",
-    wraplength=800
+    text=(
+        "Prototype: use fictional data only. "
+        "The app may miss information or mask the wrong text."
+    ),
+    wraplength=850
 )
 notice.pack(pady=(0, 10))
 
@@ -262,8 +281,29 @@ clear_button = ttk.Button(
 )
 clear_button.pack(side="left", padx=5)
 
+report_title = ttk.Label(
+    window,
+    text="Masking report:",
+    font=("Arial", 10, "bold")
+)
+report_title.pack(anchor="w", padx=20)
+
+report_label = ttk.Label(
+    window,
+    text="No masking report yet.",
+    wraplength=850
+)
+report_label.pack(anchor="w", padx=20, pady=(2, 5))
+
+report_notice = ttk.Label(
+    window,
+    text="Counts show pattern replacements, not verified personal details.",
+    wraplength=850
+)
+report_notice.pack(anchor="w", padx=20)
+
 output_label = ttk.Label(window, text="Masked result:")
-output_label.pack(anchor="w", padx=20)
+output_label.pack(anchor="w", padx=20, pady=(10, 0))
 
 output_box = scrolledtext.ScrolledText(
     window,
