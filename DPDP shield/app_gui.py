@@ -5,7 +5,6 @@ from tkinter import filedialog, messagebox, scrolledtext, ttk
 from shield import mask_personal_info
 
 
-# Keep track of the opened file and the last masked input.
 opened_file_path = None
 last_masked_input = None
 
@@ -82,27 +81,67 @@ def mask_text():
     last_masked_input = original_text
 
 
-def save_masked_file():
+def result_is_current():
+    """Check that there is a result for the current input."""
     current_input = input_box.get("1.0", "end-1c")
 
     if last_masked_input is None:
         messagebox.showinfo(
             "No masked result",
-            "Please mask the text before saving."
+            "Please mask the text first."
         )
-        return
+        return False
 
     if current_input != last_masked_input:
         messagebox.showwarning(
             "Input changed",
-            "The input has changed. Please mask it again before saving."
+            "The input has changed. Please mask it again."
         )
+        return False
+
+    return True
+
+
+def copy_masked_text():
+    if not result_is_current():
+        return
+
+    confirmed = messagebox.askyesno(
+        "Review before copying",
+        "The app may miss personal information or mask the wrong text.\n\n"
+        "Have you reviewed the result and want to copy it?"
+    )
+
+    if not confirmed:
+        return
+
+    masked_text = output_box.get("1.0", "end-1c")
+
+    try:
+        window.clipboard_clear()
+        window.clipboard_append(masked_text)
+        window.update()
+
+        messagebox.showinfo(
+            "Copied",
+            "The masked text was copied to the clipboard."
+        )
+
+    except tk.TclError as error:
+        messagebox.showerror(
+            "Unable to copy",
+            str(error)
+        )
+
+
+def save_masked_file():
+    if not result_is_current():
         return
 
     confirmed = messagebox.askyesno(
         "Check before saving",
         "The app may miss personal information or mask the wrong text.\n\n"
-        "Have you reviewed the masked result and want to save it?"
+        "Have you reviewed the result and want to save it?"
     )
 
     if not confirmed:
@@ -155,7 +194,7 @@ def clear_text():
 
 window = tk.Tk()
 window.title("DPDP Shield - Prototype")
-window.geometry("750x570")
+window.geometry("850x570")
 
 title = ttk.Label(
     window,
@@ -167,11 +206,14 @@ title.pack(pady=(15, 5))
 notice = ttk.Label(
     window,
     text="Prototype: use fictional data only. Masking may miss information.",
-    wraplength=700
+    wraplength=800
 )
 notice.pack(pady=(0, 10))
 
-input_label = ttk.Label(window, text="Enter a message or open a text file:")
+input_label = ttk.Label(
+    window,
+    text="Enter a message or open a text file:"
+)
 input_label.pack(anchor="w", padx=20)
 
 input_box = scrolledtext.ScrolledText(
@@ -198,6 +240,13 @@ mask_button = ttk.Button(
     command=mask_text
 )
 mask_button.pack(side="left", padx=5)
+
+copy_button = ttk.Button(
+    button_frame,
+    text="Copy Masked Text",
+    command=copy_masked_text
+)
+copy_button.pack(side="left", padx=5)
 
 save_button = ttk.Button(
     button_frame,

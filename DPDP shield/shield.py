@@ -1,81 +1,106 @@
 import re
 
 
-def mask_phone_numbers(message):
-    phone_pattern = (
-        r"(?<!\d)"
-        r"(?:\+91[ -]?)?"
-        r"(?:"
-        r"[6-9][0-9]{4}[ -]?[0-9]{5}"
-        r"|"
-        r"[6-9][0-9][ -][0-9]{3}[ -][0-9]{5}"
-        r"|"
-        r"[6-9][0-9]{2}[ -][0-9]{3}[ -][0-9]{4}"
-        r")"
-        r"(?!\d)"
-    )
+# Patterns are stored here so we can use the same ones
+# for both masking and counting.
 
-    return re.sub(phone_pattern, "[PHONE]", message)
+PHONE_PATTERN = re.compile(
+    r"(?<!\d)"
+    r"(?:\+91[ -]?)?"
+    r"(?:"
+    r"[6-9][0-9]{4}[ -]?[0-9]{5}"
+    r"|"
+    r"[6-9][0-9][ -][0-9]{3}[ -][0-9]{5}"
+    r"|"
+    r"[6-9][0-9]{2}[ -][0-9]{3}[ -][0-9]{4}"
+    r")"
+    r"(?!\d)"
+)
+
+EMAIL_PATTERN = re.compile(
+    r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+)
+
+UPI_PATTERN = re.compile(
+    r"(?<![A-Za-z0-9._%+@-])"
+    r"[A-Za-z0-9][A-Za-z0-9._-]*"
+    r"@[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)*"
+    r"(?![A-Za-z0-9_@-])"
+)
+
+PAN_PATTERN = re.compile(
+    r"(?<![A-Za-z0-9])[A-Z]{5}[0-9]{4}[A-Z](?![A-Za-z0-9])",
+    flags=re.IGNORECASE
+)
+
+AADHAAR_PATTERN = re.compile(
+    r"(?<!\d)[2-9][0-9]{3}(?:[ -]?[0-9]{4}){2}(?!\d)"
+)
+
+NAME_PATTERN = re.compile(
+    r"(\b(?:my name is|name:)[ \t]+)"
+    r"([A-Za-z]+(?:[-'][A-Za-z]+)*)"
+    r"(?=[ \t]*(?:[,.!?;\n]|$))",
+    flags=re.IGNORECASE
+)
+
+
+def mask_phone_numbers(message):
+    return PHONE_PATTERN.sub("[PHONE]", message)
 
 
 def mask_emails(message):
-    email_pattern = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
-
-    return re.sub(email_pattern, "[EMAIL]", message)
+    return EMAIL_PATTERN.sub("[EMAIL]", message)
 
 
 def mask_upi_ids(message):
-    upi_pattern = (
-        r"(?<![A-Za-z0-9._%+@-])"
-        r"[A-Za-z0-9][A-Za-z0-9._-]*"
-        r"@[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)*"
-        r"(?![A-Za-z0-9_@-])"
-    )
-
-    return re.sub(upi_pattern, "[UPI]", message)
+    return UPI_PATTERN.sub("[UPI]", message)
 
 
 def mask_pan_numbers(message):
-    pan_pattern = r"(?<![A-Za-z0-9])[A-Z]{5}[0-9]{4}[A-Z](?![A-Za-z0-9])"
-
-    return re.sub(
-        pan_pattern,
-        "[PAN]",
-        message,
-        flags=re.IGNORECASE
-    )
+    return PAN_PATTERN.sub("[PAN]", message)
 
 
 def mask_aadhaar_numbers(message):
-    aadhaar_pattern = r"(?<!\d)[2-9][0-9]{3}(?:[ -]?[0-9]{4}){2}(?!\d)"
-
-    return re.sub(aadhaar_pattern, "[AADHAAR]", message)
+    return AADHAAR_PATTERN.sub("[AADHAAR]", message)
 
 
 def mask_labeled_names(message):
-    name_pattern = (
-        r"(\b(?:my name is|name:)[ \t]+)"
-        r"([A-Za-z]+(?:[-'][A-Za-z]+)*)"
-        r"(?=[ \t]*(?:[,.!?;\n]|$))"
-    )
+    return NAME_PATTERN.sub(r"\1[NAME]", message)
 
-    return re.sub(
-        name_pattern,
-        r"\1[NAME]",
-        message,
-        flags=re.IGNORECASE
-    )
+
+def mask_personal_info_with_report(message):
+    """
+    Mask text and return:
+    1. The masked text
+    2. The number of replacements made by each rule
+    """
+
+    rules = [
+        ("EMAIL", EMAIL_PATTERN, "[EMAIL]"),
+        ("UPI", UPI_PATTERN, "[UPI]"),
+        ("PAN", PAN_PATTERN, "[PAN]"),
+        ("AADHAAR", AADHAAR_PATTERN, "[AADHAAR]"),
+        ("PHONE", PHONE_PATTERN, "[PHONE]"),
+        ("NAME", NAME_PATTERN, r"\1[NAME]"),
+    ]
+
+    report = {}
+
+    for label, pattern, replacement in rules:
+        message, count = pattern.subn(replacement, message)
+        report[label] = count
+
+    return message, report
 
 
 def mask_personal_info(message):
-    message = mask_emails(message)
-    message = mask_upi_ids(message)
-    message = mask_pan_numbers(message)
-    message = mask_aadhaar_numbers(message)
-    message = mask_phone_numbers(message)
-    message = mask_labeled_names(message)
-
-    return message
+    """
+    Keep the original function available for the GUI
+    and our existing tests.
+    """
+    masked_message, _ = mask_personal_info_with_report(message)
+    return masked_message
 
 
 if __name__ == "__main__":
@@ -83,10 +108,14 @@ if __name__ == "__main__":
     message = (
         "My name is Alex. "
         "Email: test@example.com, "
-        "Phone: 987 654 3210, "
-        "UPI: user@bank, "
-        "PAN: ABCDE1234F, "
-        "Aadhaar: 2345 6789 0123"
+        "Phone: 987 654 3210"
     )
 
-    print(mask_personal_info(message))
+    masked_message, report = mask_personal_info_with_report(message)
+
+    print("Masked message:")
+    print(masked_message)
+
+    print("\nMasking report:")
+    for category, count in report.items():
+        print(f"{category}: {count}")
