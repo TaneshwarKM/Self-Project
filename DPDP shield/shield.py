@@ -9,6 +9,8 @@ def mask_phone_numbers(message):
         r"[6-9][0-9]{4}[ -]?[0-9]{5}"
         r"|"
         r"[6-9][0-9][ -][0-9]{3}[ -][0-9]{5}"
+        r"|"
+        r"[6-9][0-9]{2}[ -][0-9]{3}[ -][0-9]{4}"
         r")"
         r"(?!\d)"
     )
@@ -51,7 +53,6 @@ def mask_aadhaar_numbers(message):
 
 
 def mask_personal_info(message):
-    # Check emails and UPI-like IDs before phone numbers.
     message = mask_emails(message)
     message = mask_upi_ids(message)
     message = mask_pan_numbers(message)
@@ -65,7 +66,7 @@ if __name__ == "__main__":
     # Fictional examples for testing only.
     message = (
         "Email: test@example.com, "
-        "Phone: 98 765 43210, "
+        "Phone: 987 654 3210, "
         "UPI: user@bank, "
         "PAN: ABCDE1234F, "
         "Aadhaar: 2345 6789 0123"
