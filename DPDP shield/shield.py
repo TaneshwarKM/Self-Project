@@ -52,12 +52,28 @@ def mask_aadhaar_numbers(message):
     return re.sub(aadhaar_pattern, "[AADHAAR]", message)
 
 
+def mask_labeled_names(message):
+    name_pattern = (
+        r"(\b(?:my name is|name:)[ \t]+)"
+        r"([A-Za-z]+(?:[-'][A-Za-z]+)*)"
+        r"(?=[ \t]*(?:[,.!?;\n]|$))"
+    )
+
+    return re.sub(
+        name_pattern,
+        r"\1[NAME]",
+        message,
+        flags=re.IGNORECASE
+    )
+
+
 def mask_personal_info(message):
     message = mask_emails(message)
     message = mask_upi_ids(message)
     message = mask_pan_numbers(message)
     message = mask_aadhaar_numbers(message)
     message = mask_phone_numbers(message)
+    message = mask_labeled_names(message)
 
     return message
 
@@ -65,6 +81,7 @@ def mask_personal_info(message):
 if __name__ == "__main__":
     # Fictional examples for testing only.
     message = (
+        "My name is Alex. "
         "Email: test@example.com, "
         "Phone: 987 654 3210, "
         "UPI: user@bank, "
