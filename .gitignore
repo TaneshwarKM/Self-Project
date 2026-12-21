@@ -1,0 +1,29 @@
+# Python environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# PyInstaller build files
+build/
+dist/
+*.spec
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Local sample and output files
+sample.txt
+masked_output*.txt
+
+# Logs
+*.log
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
