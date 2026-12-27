@@ -1,118 +1,156 @@
-\# RAG Evaluation
+\# DPDP Shield
 
 
 
-\## Purpose
+DPDP Shield is a Windows desktop prototype for reviewing text for
 
+selected personal-information patterns and searching a local privacy
 
+document.
 
-DPDP Shield includes an experimental assistant that searches a local
 
-DPDP Act PDF and can ask a local Qwen model to draft an answer.
 
+It is a learning and review tool—not legal advice, a privacy
 
+guarantee, or proof of DPDP compliance.
 
-The assistant is a prototype. It is not legal advice and does not
 
-guarantee DPDP compliance.
 
+\## Features
 
 
-\## Current approach
 
+\### Rule-based masking
 
 
-\- The PDF is split into text chunks with PDF page numbers.
 
-\- A keyword search ranks the chunks.
+\- Detects and masks selected email, phone, PAN-like, Aadhaar-like,
 
-\- For the top match, the assistant also includes neighboring chunks
+&#x20; UPI-like, and labeled-name patterns.
 
-&#x20; from the same PDF page.
+\- Lets users review the output before copying or saving it.
 
-\- Qwen receives those passages and the question.
+\- Reports pattern replacement counts.
 
-\- The interface displays the passages so the user can review them.
 
 
+\### AI-assisted name review
 
-The search includes a small manual group of related terms, such as
 
-“delete” and “erasure.” It is not semantic search.
 
+\- Uses a local spaCy named-entity recognition model to suggest
 
+&#x20; person names.
 
-\## Tests performed
+\- Applies the existing masking rules to the text.
 
+\- Lets the user review and correct the output.
 
 
-These are a few exploratory examples, not a general accuracy score.
 
+\### Document assistant
 
 
-\- An erasure question retrieved a relevant passage on PDF page 10.
 
-\- A question using “delete” also retrieved that passage after related
+\- Searches text chunks extracted from a local DPDP Act PDF.
 
-&#x20; search terms were added.
+\- Uses keyword matching and a small set of manually related terms.
 
-\- A bicycle-repair question returned no keyword matches, so the
+\- Displays the top match and neighboring chunks from the same page.
 
-&#x20; program did not call Qwen.
+\- Can ask a local Qwen model through Ollama for an unverified draft.
 
-\- A Data Fiduciary definition question produced an answer matching
+\- Displays source passages for manual review.
 
-&#x20; the displayed definition in one test.
 
-\- Three retrieval regression tests passed.
 
+\## Important limitations
 
 
-\## Observed limitations
 
+\- The masking tools can miss personal information or mask ordinary
 
+&#x20; text. Identifiers are not verified as genuine.
 
-\- Qwen sometimes omitted a consent-related qualification even when
+\- A zero count does not mean text is safe to share.
 
-&#x20; the relevant passage was included in its context.
+\- The document search is keyword-based, not semantic search.
 
-\- Qwen sometimes omitted source labels or cited a source that did
+\- Relevant passages can be missed, and retrieved passages can be
 
-&#x20; not support every part of its answer.
+&#x20; incomplete or irrelevant.
 
-\- A quote can match a passage but still be incomplete or irrelevant.
+\- Qwen can omit important conditions, invent information, or provide
 
-\- Keyword search can miss relevant passages or rank unrelated ones.
+&#x20; missing or incorrect citations.
 
-\- Using only the top match and its same-page neighbors can miss
+\- Review the original document and consult a qualified professional
 
-&#x20; relevant information elsewhere.
+&#x20; when necessary.
 
-\- Text extraction and chunk boundaries can split sentences.
+\- Use fictional data for testing. Do not upload private documents,
 
-\- A “no matches” result does not prove information is absent.
+&#x20; credentials, or real personal data to a public repository.
 
-\- Tests with Qwen2.5 1.5B and 3B on a few questions did not establish
 
-&#x20; a reliable winner. The current GUI defaults to 1.5B.
 
+See `RAG\_EVALUATION.md` for examples and observed limitations.
 
 
-Users must review the original source and should not rely on AI
 
-drafts as legal advice.
+\## Run from the existing development environment
 
 
 
-\## Remaining work
+In PowerShell, from the project folder, run:
 
 
 
-\- Run and record the full project test suite.
+`.\\.venv\\Scripts\\python.exe dpdp\_shield\_launcher.py`
 
-\- Expand evaluation with more questions and manually checked sources.
 
-\- Improve retrieval and citation handling.
 
-\- Test the complete application and document packaging steps.
+The AI name-review tool requires spaCy and the `en\_core\_web\_md`
+
+model. The document assistant requires the document chunks. The Qwen
+
+draft feature requires Ollama and a local model.
+
+
+
+\## Packaged test version
+
+
+
+The packaged launcher and the three tool folders must remain together
+
+as sibling folders. Open `DPDP-Launcher-Safe-Test.exe` inside its
+
+launcher folder.
+
+
+
+Ollama and the Qwen model are not included in the packaged folders.
+
+The packaged version should be tested on another Windows computer
+
+before distribution.
+
+
+
+\## Tests
+
+
+
+Run the automated tests with:
+
+
+
+`.\\.venv\\Scripts\\python.exe -m unittest discover -v`
+
+
+
+The tests cover selected behaviors. Passing them does not prove that
+
+masking or generated answers are always correct.
 
