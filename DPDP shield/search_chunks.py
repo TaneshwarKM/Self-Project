@@ -8,12 +8,18 @@ from pathlib import Path
 project_folder = Path(__file__).resolve().parent
 chunks_path = project_folder / "documents" / "dpdp_chunks.json"
 
-# Common words that usually don't help identify a useful passage.
 stop_words = {
-    "a", "an", "and", "are", "as", "at", "be", "by", "can",
-    "does", "for", "from", "how", "in", "is", "it", "me",
-    "my", "of", "on", "or", "the", "to", "under", "what",
-    "when", "where", "which", "who", "with"
+    "a", "about", "act", "an", "and", "are", "as", "at",
+    "be", "by", "can", "does", "explain", "for", "from",
+    "how", "i", "in", "is", "it", "me", "my", "of", "on",
+    "or", "say", "tell", "the", "to", "under", "what", "when",
+    "where", "which", "who", "with"
+}
+
+# A small, manually defined group of related search terms.
+deletion_words = {
+    "delete", "deletes", "deleted", "deleting", "deletion",
+    "erase", "erases", "erased", "erasing", "erasure"
 }
 
 
@@ -23,9 +29,19 @@ def get_words(text):
     return [word for word in words if word not in stop_words]
 
 
+def expand_query(words):
+    """Add related terms for the deletion/erasure test."""
+    expanded = set(words)
+
+    if expanded.intersection(deletion_words):
+        expanded.update(deletion_words)
+
+    return expanded
+
+
 def search_chunks(question, chunks, limit=3):
     """Rank chunks using matching words and their rarity."""
-    query_words = set(get_words(question))
+    query_words = expand_query(get_words(question))
 
     if not query_words:
         return []
