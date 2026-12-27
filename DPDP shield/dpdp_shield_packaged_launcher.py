@@ -6,10 +6,8 @@ from tkinter import messagebox, ttk
 
 
 if getattr(sys, "frozen", False):
-    # When packaged, the launcher sits in its own folder inside dist.
     bundle_root = Path(sys.executable).resolve().parent.parent
 else:
-    # When run from Python, locate the test builds in the project folder.
     project_folder = Path(__file__).resolve().parent
     bundle_root = project_folder / "packaging_test" / "dist"
 
@@ -20,8 +18,7 @@ def open_tool(bundle_name):
     if not executable.is_file():
         messagebox.showerror(
             "Executable not found",
-            f"Could not find:\n\n{executable}\n\n"
-            "Make sure the test build folder is in the expected location."
+            f"Could not find:\n\n{executable}"
         )
         return
 
