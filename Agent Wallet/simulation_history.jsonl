@@ -1,0 +1,3 @@
+{"session_id": "1c874475fb8a463e852b515249f42f84", "timestamp": "2026-12-28T18:51:39+05:30", "item": "Notebook", "amount_paise": 30000, "status": "APPROVED", "reason": "Within the automatic approval limit."}
+{"session_id": "1c874475fb8a463e852b515249f42f84", "timestamp": "2026-12-28T18:51:47+05:30", "item": "Headphones", "amount_paise": 70000, "status": "APPROVED", "reason": "Approved by the user."}
+{"session_id": "1c874475fb8a463e852b515249f42f84", "timestamp": "2026-12-28T18:51:47+05:30", "item": "Monitor", "amount_paise": 120000, "status": "BLOCKED", "reason": "Exceeds the session spending limit."}
